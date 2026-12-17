@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-track="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FindU.ai · AI 驱动的专业人才服务</title>
+<meta name="description" content="用高管猎头的方法，为企业寻找高潜年轻人。AI 分析、深度访谈、双向匹配。">
+<script>
+/* 首帧前定调：避免加载时闪一下错误的模式 */
+(() => {
+  const q = new URLSearchParams(location.search).get('track');
+  let s = null; try { s = sessionStorage.getItem('foundu-track'); } catch(e){}
+  document.documentElement.dataset.track = (q === 'blue' || q === 'paper') ? q : (s === 'blue' ? 'blue' : 'paper');
+  document.documentElement.classList.add('no-anim');
+})();
+</script>
+<style>
+/* ============ 0. tokens ============ */
+:root{
+  --paper:#F9F6EE;
+  --blue:#0057FF;
+  --ink:#0B3EC9;
+  --surface:#E9F0FF;
+  --pale:#C8DAFF;
+
+  --sans:"Inter","Helvetica Neue","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  --e:cubic-bezier(.2,.7,.2,1);
+  --e-fold:cubic-bezier(.65,0,.35,1);
+  --e-slow:cubic-bezier(.16,1,.3,1);
+}
+[data-track="paper"]{
+  --bg:var(--paper); --fg:var(--ink); --fg-dim:rgba(11,62,201,.70);
+  --line:rgba(11,62,201,.16); --line-strong:rgba(11,62,201,.30);
+  --card:var(--surface); --accent:var(--blue);
+  --btn-bg:var(--blue); --btn-fg:#fff;
+  --grain:.05;
+}
+[data-track="blue"]{
+  --bg:var(--blue); --fg:#fff; --fg-dim:rgba(255,255,255,.74);
+  --line:rgba(255,255,255,.24); --line-strong:rgba(255,255,255,.42);
+  --card:var(--ink); --accent:var(--pale);
+  --btn-bg:var(--paper); --btn-fg:var(--ink);
+  --grain:.07;
+}
+/* 局部反色：只换 token，不换内容 */
+.skin-blue{
+  --bg:var(--blue); --fg:#fff; --fg-dim:rgba(255,255,255,.74);
+  --line:rgba(255,255,255,.24); --line-strong:rgba(255,255,255,.42);
+  --card:var(--ink); --accent:var(--pale);
+  --btn-bg:var(--paper); --btn-fg:var(--ink);
+}
+
+*{box-sizing:border-box}
+html.no-anim,html.no-anim *{transition:none !important}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--sans); font-size:17px; line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  transition:background .24s linear,color .24s linear;
+  overflow-x:hidden;
+}
+body::before{ /* 纸纹：比参考站更轻，克制 */
+  content:""; position:fixed; inset:0; z-index:9999; pointer-events:none;
+  opacity:var(--grain); mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+[data-track="blue"] body::before{mix-blend-mode:overlay}
+
+::selection{background:var(--accent); color:var(--bg)}
+
+/* ============ 1. type ============ */
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding:0 64px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.label{
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg-dim);
+}
+.label b{color:var(--accent);font-weight:400}
+h1{
+  font-size:clamp(44px,4.9vw,64px);line-height:1.08;letter-spacing:-.035em;font-weight:700;
+}
+h2{
+  font-size:clamp(30px,3.4vw,46px);line-height:1.12;letter-spacing:-.02em;font-weight:500;
+}
+h3{font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.01em}
+.lead{font-size:20px;line-height:1.7;color:var(--fg-dim);max-width:52ch}
+.body{font-size:17px;line-height:1.75}
+.small{font-size:14px;line-height:1.6;color:var(--fg-dim)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+section{position:relative;padding:160px 0;background:var(--bg);color:var(--fg);
+  transition:background .24s linear,color .24s linear}
+section.skin-blue{border:none}
+.hair{border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:20px;margin-bottom:56px;flex-wrap:wrap}
+
+/* ============ 2. nav ============ */
+.nav{
+  position:sticky;top:0;z-index:200;background:var(--bg);
+  border-bottom:1px solid transparent;transition:border-color .24s var(--e),background .24s linear;
+}
+.nav.is-scrolled{border-bottom-color:var(--line)}
+.nav-in{max-width:1320px;margin:0 auto;padding:0 64px;height:72px;display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
+.mark{display:inline-block;width:30px;height:28px;background:currentColor;
+  -webkit-mask:url("assets/logo-mark.png") no-repeat center/contain;
+  mask:url("assets/logo-mark.png") no-repeat center/contain;}
+.wm{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.wm i{font-style:normal;color:var(--fg-dim);font-weight:500}
+.nav-links{display:flex;gap:28px;margin-left:auto;font-size:14px}
+.nav-links a{color:var(--fg-dim);text-decoration:none;transition:color .12s var(--e)}
+.nav-links a:hover{color:var(--fg)}
+
+.switch{display:flex;border:1px solid var(--line-strong);border-radius:2px;overflow:hidden}
+.switch button{
+  font-family:var(--sans);font-size:13px;padding:7px 14px;border:0;background:transparent;
+  color:var(--fg-dim);cursor:pointer;transition:background .12s var(--e),color .12s var(--e);
+}
+.switch button+button{border-left:1px solid var(--line-strong)}
+.switch button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  background:var(--btn-bg);color:var(--btn-fg);font-size:14px;font-weight:500;
+  padding:12px 20px;border-radius:2px;border:0;cursor:pointer;font-family:var(--sans);
+  transition:transform .12s var(--e),opacity .12s var(--e);
+}
+.btn:hover{transform:translateY(-1px);opacity:.94}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line-strong)}
+.btn .arw{font-family:var(--mono);font-size:13px}
+
+/* ============ 3. hero ============ */
+.hero{padding:96px 0 120px;min-height:88vh;display:flex;align-items:center}
+.hero .grid{align-items:center}
+.hero-copy{grid-column:1 / span 7;min-width:0}
+.hero-copy .label{margin-bottom:28px;display:block}
+h1 .thin{color:var(--fg-dim)}
+.hero-lead{margin-top:32px}
+.hero-facts{display:flex;gap:0;margin-top:44px;border-top:1px solid var(--line)}
+.hero-facts div{flex:1;padding:16px 16px 0 0}
+.hero-facts dt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.hero-facts dd{margin:6px 0 0;font-size:15px;color:var(--fg-dim);line-height:1.5}
+.hero-cta{display:flex;gap:14px;margin-top:48px;flex-wrap:wrap}
+.hero-visual{grid-column:8 / span 5;display:flex;flex-direction:column;align-items:center;gap:20px}
+
+/* 对折的纸 */
+.fold{
+  --a:22deg;
+  position:relative;width:100%;max-width:480px;aspect-ratio:1/1;
+  perspective:1500px;perspective-origin:50% 45%;
+  cursor:pointer;
+  filter:drop-shadow(0 26px 56px rgba(0,0,0,.18));
+}
+.fold .half{
+  position:absolute;top:0;height:100%;width:50%;
+  transition:transform .42s var(--e),filter .24s var(--e);
+  backface-visibility:hidden;
+}
+.fold .half.paper{
+  left:0;transform-origin:100% 50%;transform:rotateY(var(--a));
+  background:linear-gradient(90deg,#fff 0%,var(--paper) 70%,#efece2 100%);
+  border:1px solid rgba(11,62,201,.10);
+}
+.fold .half.blue{
+  right:0;transform-origin:0 50%;transform:rotateY(calc(var(--a) * -1));
+  background:linear-gradient(270deg,#0a52e8 0%,#0b46cf 58%,#0839b4 100%);
+  border:1px solid rgba(255,255,255,.16);
+}
+.fold .half::after{ /* 靠近折痕处的明暗，制造纸的厚度 */
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+.fold .half.paper::after{background:linear-gradient(90deg,transparent 55%,rgba(11,62,201,.10) 100%)}
+.fold .half.blue::after{background:linear-gradient(270deg,transparent 55%,rgba(0,0,0,.16) 100%)}
+.fold:hover{--a:12deg}
+.fold .tag{
+  position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;line-height:1.5;
+}
+.fold .half.paper .tag{left:18px;top:18px;color:var(--ink)}
+.fold .half.blue .tag{right:18px;top:18px;text-align:right;color:#fff}
+.fold .dot{
+  position:absolute;top:50%;width:14px;height:14px;border-radius:50%;margin-top:-7px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.55);
+}
+.fold .half.paper .dot{right:-7px;background:var(--blue)}
+.fold .half.blue .dot{left:-7px;background:var(--paper)}
+.fold .crease{
+  position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;
+  background:linear-gradient(180deg,transparent,rgba(11,62,201,.45) 12%,rgba(11,62,201,.45) 88%,transparent);
+  box-shadow:0 0 14px rgba(11,62,201,.22);
+  pointer-events:none;
+}
+.fold-hint{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--fg-dim);text-transform:uppercase}
+
+/* ============ 4. 墙 ============ */
+.wall .cols{display:grid;grid-template-columns:1fr 1px 1fr;gap:0;margin-top:64px}
+.wall .cols .div{background:var(--line)}
+.wall .col{padding:0 48px}
+.wall .col:first-child{padding-left:0}
+.wall .col:last-child{padding-right:0}
+.wall h3{margin-bottom:16px}
+.wall .quote{font-size:20px;line-height:1.6;letter-spacing:-.01em}
+.wall .note{margin-top:20px}
+
+/* ============ 5. 两块业务卡 ============ */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
+.bcard{
+  text-align:left;padding:40px 36px 36px;border:1px solid var(--line);border-radius:2px;
+  background:var(--card);color:var(--fg);cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;gap:18px;min-height:320px;
+  transition:transform .12s var(--e),border-color .12s var(--e);
+  position:relative;overflow:hidden;
+}
+.bcard:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.bcard .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.bcard h3{font-size:30px;letter-spacing:-.02em}
+.bcard .d{font-size:15px;line-height:1.7;color:var(--fg-dim);max-width:34ch}
+.bcard .meta{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:4px 8px;
+  border:1px solid var(--line);border-radius:2px;color:var(--fg-dim);
+}
+.bcard.dark{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bcard.dark .d{color:rgba(255,255,255,.78)}
+.bcard.dark .k{color:var(--pale)}
+.bcard.dark .chip{border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.8)}
+.bcard[data-on="true"]::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);
+}
+
+/* ============ 6. 六面 / 三步 ============ */
+.sixes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:48px}
+.six{background:var(--bg);padding:28px 26px;transition:background .2s var(--e)}
+.six .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em}
+.six h4{margin:12px 0 6px;font-size:19px;font-weight:500}
+.six p{font-size:14px;line-height:1.65;color:var(--fg-dim)}
+
+.deliver{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:96px;align-items:center}
+.report{
+  border:1px solid var(--line);background:var(--card);padding:32px;border-radius:2px;
+}
+.report .rh{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;
+  letter-spacing:.1em;color:var(--fg-dim);text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:14px}
+.report .row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.report .row span:first-child{color:var(--fg-dim)}
+.report .row strong{font-weight:500}
+.report .bar{height:4px;background:var(--line);margin-top:8px;position:relative;overflow:hidden}
+.report .bar i{position:absolute;inset:0 40% 0 0;background:var(--accent)}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:56px;border-top:1px solid var(--line)}
+.step{padding:32px 28px 32px 0;border-right:1px solid var(--line);position:relative}
+.step:last-child{border-right:0}
+.step .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.step h4{font-size:21px;font-weight:500;margin:14px 0 10px}
+.step p{font-size:14px;line-height:1.7;color:var(--fg-dim)}
+.who{display:inline-block;margin-top:16px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  padding:3px 7px;border:1px solid var(--line-strong);border-radius:2px;color:var(--fg)}
+.redline{margin-top:64px;border-left:2px solid var(--accent);padding:6px 0 6px 22px;max-width:62ch}
+.redline p{font-size:15px;line-height:1.8;color:var(--fg)}
+
+/* ============ 7. 方法 / 追问树 ============ */
+.method .grid{align-items:start}
+.method .copy{grid-column:1 / span 5;position:sticky;top:120px}
+.method .tree{grid-column:7 / span 6;padding-top:8px}
+.tree svg{width:100%;height:auto;overflow:visible}
+.tree .spine{stroke:var(--fg);stroke-width:1.2;fill:none}
+.tree .branch{stroke:var(--fg);stroke-width:1;fill:none;opacity:.42}
+.tree .node{fill:var(--bg);stroke:var(--fg);stroke-width:1.2}
+.tree .node-hollow{fill:none;stroke:var(--line-strong);stroke-width:1}
+.tree text{font-family:var(--mono);font-size:11px;fill:var(--fg);letter-spacing:.06em}
+.tree text.dim{fill:var(--fg-dim)}
+.tree .lbl{font-family:var(--sans);font-size:13px;letter-spacing:0}
+.tree .draw{transition:stroke-dashoffset 1.2s var(--e-slow)}
+.tree.in .draw{stroke-dashoffset:0 !important}
+.tree-note{margin-top:20px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg-dim);text-transform:uppercase}
+
+/* ============ 8. 数据 ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:64px}
+.stat{background:var(--bg);padding:40px 32px 40px 0;padding-left:0}
+.stat .v{font-size:clamp(40px,4.6vw,64px);line-height:1;font-weight:600;letter-spacing:-.03em}
+.stat .u{font-size:18px;font-weight:400;color:var(--fg-dim);margin-left:4px}
+.stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+.stat .def{font-size:13px;line-height:1.6;color:var(--fg-dim);margin-top:14px;max-width:22ch}
+
+/* ============ 9. 团队 ============ */
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:56px}
+.person .ph{aspect-ratio:4/5;background:var(--card);border:1px solid var(--line);
+  position:relative;overflow:hidden;display:grid;place-items:center}
+.person .ph::after{
+  content:"";position:absolute;inset:0;background:var(--accent);opacity:.14;
+  mix-blend-mode:multiply;transition:opacity .42s var(--e);
+}
+.person .ph span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--fg-dim)}
+.person h4{margin:16px 0 2px;font-size:18px;font-weight:500}
+.person .role{font-size:13px;color:var(--accent);font-family:var(--mono);letter-spacing:.06em}
+.person p{font-size:13px;line-height:1.65;color:var(--fg-dim);margin-top:8px}
+
+/* ============ 10. 案例 + 流程 ============ */
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:48px}
+.case{background:var(--bg);padding:32px 28px;min-height:280px;display:flex;flex-direction:column;gap:14px}
+.case .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.case h4{font-size:19px;font-weight:500;line-height:1.4}
+.case p{font-size:14px;line-height:1.7;color:var(--fg-dim)}
+.case .res{margin-top:auto;font-size:13px;color:var(--fg);border-top:1px solid var(--line);padding-top:14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px;counter-reset:f}
+.flow div{border-top:2px solid var(--fg);padding-top:14px}
+.flow div::before{
+  counter-increment:f;content:"0" counter(f);font-family:var(--mono);font-size:11px;
+  letter-spacing:.1em;color:var(--accent);display:block;margin-bottom:8px;
+}
+.flow strong{font-size:17px;font-weight:500;display:block}
+.flow span{font-size:13px;color:var(--fg-dim);line-height:1.6;display:block;margin-top:6px}
+
+/* ============ 11. CTA + footer ============ */
+.cta{padding:0;display:grid;grid-template-columns:1fr 1fr;min-height:440px}
+.cta .side{padding:96px 64px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.cta .side.l{background:var(--paper);color:var(--ink)}
+.cta .side.r{background:var(--blue);color:#fff}
+.cta .side.l .label{color:rgba(11,62,201,.6)}
+.cta .side.l .d{color:rgba(11,62,201,.72)}
+.cta h3{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.02em;line-height:1.2}
+.cta .d{font-size:15px;line-height:1.7;max-width:34ch;color:rgba(255,255,255,.8)}
+.cta .side.r .btn{background:var(--paper);color:var(--ink)}
+.cta .side.l .btn{background:var(--blue);color:#fff}
+
+footer{background:var(--bg);color:var(--fg);padding:80px 0 60px;border-top:1px solid var(--line)}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.foot .mark{width:34px;height:32px;margin-bottom:18px}
+.foot h5{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 14px;font-weight:400}
+.foot ul{list-style:none;margin:0;padding:0;font-size:14px;line-height:2;color:var(--fg-dim)}
+.legal{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--fg-dim)}
+
+/* 待补口径标记 */
+.todo{font-family:var(--mono);font-size:10px;letter-spacing:.08em;border:1px dashed var(--line-strong);
+  color:var(--fg-dim);padding:2px 6px;border-radius:2px;text-transform:uppercase;vertical-align:middle}
+
+/* ============ 12. 折页转场 ============ */
+.fold-overlay{position:fixed;inset:0;z-index:9000;pointer-events:none;
+  clip-path:polygon(120% 0,240% 0,260% 100%,140% 100%)}
+.fold-overlay .edge{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.55);
+  box-shadow:0 0 24px 2px rgba(255,255,255,.35)}
+
+/* 入场 */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .42s var(--e),transform .42s var(--e)}
+.reveal.in{opacity:1;transform:none}
+
+/* 两套内容 */
+[data-track="paper"] [data-only="blue"]{display:none}
+[data-track="blue"] [data-only="paper"]{display:none}
+
+/* ============ 13. responsive ============ */
+@media (max-width:1100px){
+  .wrap,.nav-in{padding:0 32px}
+  .hero-copy{grid-column:1 / -1}
+  .hero-visual{grid-column:1 / -1;margin-top:64px;align-items:flex-start}
+  .method .copy,.method .tree{grid-column:1 / -1;position:static}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .team{grid-template-columns:repeat(2,1fr)}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .wrap,.nav-in{padding:0 20px}
+  .nav-links{display:none}
+  .nav-in{gap:12px}
+  .nav .btn{display:none}
+  .switch button{padding:6px 10px;font-size:12px}
+  .grid{grid-template-columns:1fr}
+  h1{font-size:clamp(34px,9.4vw,44px);letter-spacing:-.03em}
+  h2{font-size:clamp(26px,7vw,32px)}
+  .hero-facts{flex-direction:column;gap:0}
+  .hero-facts div{padding:14px 0;border-bottom:1px solid var(--line)}
+  .hero-facts dd{font-size:14px}
+  section{padding:88px 0}
+  .hero{padding:48px 0 72px;min-height:auto}
+  .wall .cols{grid-template-columns:1fr;gap:40px}
+  .wall .cols .div{display:none}
+  .wall .col{padding:0}
+  .cards,.deliver,.cta{grid-template-columns:1fr}
+  .sixes,.steps,.cases,.stats,.flow{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line);padding:24px 0}
+  .stat{padding:28px 0}
+  .cta .side{padding:56px 20px}
+  .fold{max-width:100%}
+  .foot{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 顶栏 ================= -->
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="FindU.ai 首页">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="wm">FindU<i>.ai</i></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#business">业务</a>
+      <a href="#method">方法</a>
+      <a href="#proof">数据</a>
+      <a href="#team">团队</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <div class="switch" role="group" aria-label="切换业务面">
+      <button type="button" data-set="paper" aria-pressed="true">白领</button>
+      <button type="button" data-set="blue" aria-pressed="false">蓝领</button>
+    </div>
+    <a class="btn" href="#contact">聊聊你的岗位 <span class="arw">→</span></a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= 1. 首屏 ================= -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div class="hero-copy">
+      <span class="label" data-only="paper"><b>01</b> — AI 驱动的专业人才服务</span>
+      <span class="label" data-only="blue"><b>01</b> — 批量招聘 · 按到面交付</span>
+
+      <h1 id="hero-title" data-only="paper">用高管猎头的方法，<br>为企业寻找<br><span class="thin">高潜年轻人</span></h1>
+      <h1 data-only="blue">批量岗位，<br><span class="thin">按到面交付</span></h1>
+
+      <p class="lead hero-lead" data-only="paper">把高管猎头的识人经验，加上 AI 分析与 30–60 分钟深度访谈，做成有依据的双向匹配。递到你手上的不是一份简历，是一份判断。</p>
+      <p class="lead hero-lead" data-only="blue">面向门店、连锁、电销与客服的批量岗位：AI 负责触达与意向确认，人负责判断与约面，按到面人数结算。</p>
+
+      <dl class="hero-facts" data-only="paper">
+        <div><dt>AI 分析</dt><dd>简历之外的能力证据</dd></div>
+        <div><dt>深度访谈</dt><dd>每次 30–60 分钟</dd></div>
+        <div><dt>双向匹配</dt><dd>业务适配 · 真实意愿</dd></div>
+      </dl>
+      <dl class="hero-facts" data-only="blue">
+        <div><dt>AI 触达</dt><dd>按岗位族分层语料</dd></div>
+        <div><dt>意向确认</dt><dd>5–10 分钟筛掉不看机会的</dd></div>
+        <div><dt>到面跟踪</dt><dd>约面、变动、到场</dd></div>
+      </dl>
+
+      <div class="hero-cta">
+        <a class="btn" href="#contact" data-only="paper">聊聊你的岗位 <span class="arw">→</span></a>
+        <a class="btn" href="#contact" data-only="blue">要一批到面 <span class="arw">→</span></a>
+        <a class="btn ghost" href="#business">先看两块业务</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="fold" id="fold" role="group" aria-label="两块业务，点击任一面切换">
+        <div class="half paper" data-set="paper" role="button" tabindex="0" aria-label="切到白领业务">
+          <span class="tag">白领<br>高潜与专业岗</span>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+        <div class="half blue" data-set="blue" role="button" tabindex="0" aria-label="切到蓝领业务">
+          <span class="tag">蓝领<br>批量与门店岗</span>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+        <div class="crease" aria-hidden="true"></div>
+      </div>
+      <p class="fold-hint">一张纸，两个面 — 点任一面翻过去</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. 墙 ================= -->
+<section class="wall hair" id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label"><b>02</b> — 问题</span>
+    </div>
+    <h2>懂 AI 的人不懂产业，<br>懂产业的人不懂 AI。</h2>
+    <div class="cols reveal">
+      <div class="col">
+        <h3>墙的这一边</h3>
+        <p class="quote">1–30 亿营收的消费、制造、连锁、出海公司，已经确信 AI 会重做一遍自己的行业。</p>
+        <p class="note small">但真正卡住的问题不是"要不要做"，是"我到底该从哪开始、该找谁来干"。</p>
+      </div>
+      <div class="div" aria-hidden="true"></div>
+      <div class="col">
+        <h3>墙的那一边</h3>
+        <p class="quote">大量会用 AI、懂工具、懂自动化的年轻人，聪明、敏捷、能打。</p>
+        <p class="note small">但大多不懂产业、不懂组织、不懂老板的痛点，也不确定怎么进入一个真实的业务现场。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. 两块业务 ================= -->
+<section id="business" class="hair">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label"><b>03</b> — 两块业务</span>
+    </div>
+    <h2>一块业务一个面。<br>选你要的那一面。</h2>
+    <p class="lead" style="margin-top:24px">两条线的岗位、交付物和结算方式都不同，所以它们不共用一套说法——你看到的颜色，就是你在看哪块业务。</p>
+
+    <div class="cards">
+      <button class="bcard" data-set="paper" data-on="true" type="button">
+        <span class="k">面 01 / 白领</span>
+        <h3>高潜与专业岗</h3>
+        <p class="d">25–32 岁，2 年以上经验，名校 / 名企 / 标杆项目至少占一项。落到创始人业务助理、AI 产品、AI 增长、AIGC 这类能直接进业务现场的岗位。</p>
+        <div class="meta">
+          <span class="chip">深度访谈 30–60 分钟</span>
+          <span class="chip">推荐报告</span>
+          <span class="chip">按岗位报价</span>
+        </div>
+      </button>
+      <button class="bcard dark" data-set="blue" data-on="false" type="button">
+        <span class="k">面 02 / 蓝领</span>
+        <h3>批量与门店岗</h3>
+        <p class="d">电销、门店、客服、金融销售这类批量岗位。AI 分层触达与意向确认，人工负责判断与约面，按到面人数交付。</p>
+        <div class="meta">
+          <span class="chip">AI 触达</span>
+          <span class="chip">按到面结算</span>
+          <span class="chip">不向候选人收费</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. 业务详情（随模式切换） ================= -->
+<section id="detail" class="hair">
+  <div class="wrap">
+
+    <!-- 白领面 -->
+    <div data-only="paper">
+      <div class="sec-head">
+        <span class="label"><b>04</b> — 白领线 · 我们怎么识别</span>
+      </div>
+      <h2>现在能接住事，<br>未来能独当一面。</h2>
+      <p class="lead" style="margin-top:24px">看经历，更看他怎样做事。六个面，每条一句判据——不是性格测试，是从真实经历里找能力证据。</p>
+
+      <div class="sixes">
+        <div class="six"><span class="n">01</span><h4>有自驱</h4><p>发现问题，自己动手往前推，不等指令。</p></div>
+        <div class="six"><span class="n">02</span><h4>懂业务</h4><p>理解目标，判断什么事关键、什么价值不高。</p></div>
+        <div class="six"><span class="n">03</span><h4>学得快</h4><p>经历能迁移，进新领域几天就能上手。</p></div>
+        <div class="six"><span class="n">04</span><h4>善用 AI</h4><p>AI 已经进了他的工作流，不是会几个提示词。</p></div>
+        <div class="six"><span class="n">05</span><h4>有实战</h4><p>讲得清动作、贡献与成果，也讲得清代价。</p></div>
+        <div class="six"><span class="n">06</span><h4>能担责</h4><p>做事有结构，协作可靠，出了问题不甩锅。</p></div>
+      </div>
+
+      <div class="deliver">
+        <div>
+          <h3>递到你手上的不是简历，<br>是一份判断。</h3>
+          <p class="body" style="margin-top:20px;color:var(--fg-dim)">每份推荐报告包含背景、能力证据与实战亮点；按周持续推荐，保持供给节奏；你的每一次面试反馈都会回到匹配模型里，画像越用越准。</p>
+          <dl class="hero-facts" style="margin-top:32px">
+            <div><dt>岗位梳理</dt><dd>把业务任务变成人才画像</dd></div>
+            <div><dt>按周推荐</dt><dd>凑够 2 人即推</dd></div>
+            <div><dt>反馈校准</dt><dd>按面试反馈调匹配</dd></div>
+          </dl>
+        </div>
+        <div class="report" aria-label="推荐报告示意">
+          <div class="rh"><span>Candidate Brief / 01</span><span>脱敏示意</span></div>
+          <div class="row"><span>能力证据</span><strong>项目 · 主导 · 有数据</strong></div>
+          <div class="row"><span>权衡与取舍</span><strong>能讲清被否掉的方案</strong></div>
+          <div class="row"><span>边界意识</span><strong>知道方案在哪会崩</strong></div>
+          <div class="row"><span>业务适配</span><strong>进现场能接哪件事</strong></div>
+          <div class="row"><span>七类缺口</span><strong>2 项待补</strong></div>
+          <div class="bar" aria-hidden="true"><i></i></div>
+          <p class="small" style="margin-top:14px">访谈产出的结构化结论，不是简历复述。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 蓝领面 -->
+    <div data-only="blue">
+      <div class="sec-head">
+        <span class="label"><b>04</b> — 蓝领线 · 我们怎么交付</span>
+      </div>
+      <h2>AI 干重复的，<br>人干判断的。</h2>
+      <p class="lead" style="margin-top:24px">批量岗位的胜负手不是"能不能找到人"，是"到不到面"。所以这条线按到面人数结算，而不是按简历份数。</p>
+
+      <div class="steps">
+        <div class="step">
+          <span class="k">Step 01</span>
+          <h4>触达</h4>
+          <p>按岗位族分层的语料：招呼语、未读复聊、异议处理各有版本，事实类信息模板填充，不允许模型改写。</p>
+          <span class="who">AI</span>
+        </div>
+        <div class="step">
+          <span class="k">Step 02</span>
+          <h4>意向确认</h4>
+          <p>5–10 分钟确认是否看机会、时间窗、通勤与薪资结构。不确定的转人工，不做自动承诺。</p>
+          <span class="who">AI + 人</span>
+        </div>
+        <div class="step">
+          <span class="k">Step 03</span>
+          <h4>约面到面</h4>
+          <p>约面链接、变动预案、到场跟踪。到面率是这条线唯一的核心指标。</p>
+          <span class="who">人</span>
+        </div>
+      </div>
+
+      <div class="redline">
+        <p><strong>三条红线：</strong>不向候选人收取任何费用；不承诺录用或"包过"；不代扣、不垫资。岗位薪资、工时、住宿按事实模板原样告知。</p>
+      </div>
+
+      <div class="stats" style="margin-top:72px">
+        <div class="stat"><div class="k">覆盖岗位族</div><div class="v num" data-count="3">0</div><div class="def">电销 / 门店 / 客服 <span class="todo">待确认</span></div></div>
+        <div class="stat"><div class="k">覆盖城市</div><div class="v num" data-count="0">—</div><div class="def">口径与数量待补 <span class="todo">待补</span></div></div>
+        <div class="stat"><div class="k">单月到面</div><div class="v num" data-count="0">—</div><div class="def">按到面口径 <span class="todo">待补</span></div></div>
+        <div class="stat"><div class="k">结算方式</div><div class="v" style="font-size:32px">按到面</div><div class="def">不按简历份数</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= 5. 方法 / 追问树 ================= -->
+<section id="method" class="method hair">
+  <div class="wrap grid">
+    <div class="copy">
+      <div class="sec-head">
+        <span class="label"><b>05</b> — 方法</span>
+      </div>
+      <h2>不是题库，<br>是听到什么之后<br>问什么。</h2>
+      <p class="lead" style="margin-top:24px">标准问题的标准答案，是可以准备的。我们把在职专家讲一次，蒸馏成一棵可复用的追问树：听出这段回答缺了哪一类信息，只针对这个缺口发问。</p>
+      <p class="body" style="margin-top:20px;color:var(--fg-dim)">五层结构里，反证与收敛最容易被砍掉——但恰恰是它们决定了产出可信度：一个负责证伪，一个负责止损。</p>
+      <p class="small" style="margin-top:28px">追问的动作是通用的，评分标准是行业的。所以追问引擎全岗位共用，评分卡按岗位族蒸馏——这是"一次访谈匹配多个岗位"的前提。</p>
+    </div>
+
+    <div class="tree">
+      <svg viewBox="0 0 560 520" role="img" aria-label="追问树：五层结构与七类缺口">
+        <!-- 主干 -->
+        <path class="spine draw" d="M60 40 L60 470"/>
+        <!-- 层节点 -->
+        <g>
+          <circle class="node" cx="60" cy="40" r="5"/>
+          <circle class="node" cx="60" cy="140" r="5"/>
+          <circle class="node" cx="60" cy="240" r="5"/>
+          <circle class="node" cx="60" cy="340" r="5"/>
+          <circle class="node" cx="60" cy="440" r="5"/>
+        </g>
+        <text x="78" y="36">L1 锚定</text><text class="dim lbl" x="78" y="56">让他自己选素材</text>
+        <text x="78" y="136">L2 缺口识别</text><text class="dim lbl" x="78" y="156">七类缺口，最难的一层</text>
+        <text x="78" y="236">L3 分支追问</text><text class="dim lbl" x="78" y="256">一次只追一个缺口</text>
+        <text x="78" y="336">L4 反证测试</text><text class="dim lbl" x="78" y="356">区分"做过"与"听过"</text>
+        <text x="78" y="436">L5 收敛判定</text><text class="dim lbl" x="78" y="456">两次填不上就止损</text>
+
+        <!-- 七类缺口分支 -->
+        <g class="branches">
+          <path class="branch draw" d="M60 240 C 160 240, 180 70, 300 70"/>
+          <path class="branch draw" d="M60 240 C 160 240, 180 128, 300 128"/>
+          <path class="branch draw" d="M60 240 C 160 240, 180 186, 300 186"/>
+          <path class="branch draw" d="M60 240 C 160 240, 180 244, 300 244"/>
+          <path class="branch draw" d="M60 240 C 160 240, 180 302, 300 302"/>
+          <path class="branch draw" d="M60 240 C 160 240, 180 360, 300 360"/>
+          <path class="branch draw" d="M60 240 C 160 240, 180 418, 300 418"/>
+        </g>
+        <g class="dots">
+          <circle class="node-hollow" cx="300" cy="70" r="4"/>
+          <circle class="node-hollow" cx="300" cy="128" r="4"/>
+          <circle class="node-hollow" cx="300" cy="186" r="4"/>
+          <circle class="node-hollow" cx="300" cy="244" r="4"/>
+          <circle class="node-hollow" cx="300" cy="302" r="4"/>
+          <circle class="node-hollow" cx="300" cy="360" r="4"/>
+          <circle class="node-hollow" cx="300" cy="418" r="4"/>
+        </g>
+        <g class="gap-labels">
+          <text x="316" y="66">尺度</text><text class="dim" x="316" y="84">有没有数字</text>
+          <text x="316" y="124">归属</text><text class="dim" x="316" y="142">"我"还是"我们"</text>
+          <text x="316" y="182">权衡</text><text class="dim" x="316" y="200">否掉过什么方案</text>
+          <text x="316" y="240">代价</text><text class="dim" x="316" y="258">放弃了什么</text>
+          <text x="316" y="298">失败</text><text class="dim" x="316" y="316">最难的一次</text>
+          <text x="316" y="356">归因</text><text class="dim" x="316" y="374">数字怎么来的</text>
+          <text x="316" y="414">边界</text><text class="dim" x="316" y="432">什么情况下会崩</text>
+        </g>
+      </svg>
+      <p class="tree-note">七类缺口不依赖行业 — 一次建好，全岗位复用</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. 数据（反色） ================= -->
+<section id="proof" class="skin-blue" style="background:var(--blue);color:#fff">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label" style="color:rgba(255,255,255,.7)"><b style="color:var(--pale)">06</b> — 现在到哪一步</span>
+    </div>
+    <h2>业务闭环已验证，<br>系统闭环还在补。</h2>
+    <p class="lead" style="margin-top:24px;color:rgba(255,255,255,.78)">这一页的数字都带定义和截止日期。我们更愿意给一个能被追问的数字，而不是一个好看的形容词。</p>
+
+    <div class="stats" style="--line:rgba(255,255,255,.24);--bg:var(--blue)">
+      <div class="stat"><div class="k" style="color:var(--pale)">已服务企业</div><div class="v num" data-count="13">0</div><div class="def" style="color:rgba(255,255,255,.72)">来自熟人介绍与渠道，截止 2026.12 <span class="todo" style="border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.6)">口径待确认</span></div></div>
+      <div class="stat"><div class="k" style="color:var(--pale)">已发出 offer</div><div class="v num" data-count="3">0</div><div class="def" style="color:rgba(255,255,255,.72)">一人入职即完成交付</div></div>
+      <div class="stat"><div class="k" style="color:var(--pale)">人才资料</div><div class="v num" data-count="10" data-suffix="万+">0</div><div class="def" style="color:rgba(255,255,255,.72)">经过筛选的高质量资料</div></div>
+      <div class="stat"><div class="k" style="color:var(--pale)">有效约面成本</div><div class="v" style="font-size:clamp(28px,3.2vw,44px)">500–1000<span class="u">元</span></div><div class="def" style="color:rgba(255,255,255,.72)">＝（简历成本＋一面成本）÷ 匹配率 ÷ 复用次数</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. 团队 ================= -->
+<section id="team" class="hair">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label"><b>07</b> — 谁在判断</span>
+    </div>
+    <h2>判断在具体的人身上。</h2>
+
+    <div class="team reveal">
+      <div class="person">
+        <div class="ph"><span>PHOTO 待补</span></div>
+        <h4>张美吉</h4>
+        <div class="role">首席人才官</div>
+        <p>九十里创始人，22 年一线识人经验，Horton 国际猎头历练，数百位创始人的"外挂 CHO"。</p>
+      </div>
+      <div class="person">
+        <div class="ph"><span>PHOTO 待补</span></div>
+        <h4>两灿</h4>
+        <div class="role">业务与运营</div>
+        <p>业务与运营拆解、前端获客。</p>
+      </div>
+      <div class="person">
+        <div class="ph"><span>PHOTO 待补</span></div>
+        <h4>石浩辰</h4>
+        <div class="role">组织与对外</div>
+        <p>组织、资源与对外合作。</p>
+      </div>
+      <div class="person">
+        <div class="ph"><span>PHOTO 待补</span></div>
+        <h4>张嘉宁</h4>
+        <div class="role">产品与技术</div>
+        <p>产品与技术，业务需求翻译。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. 案例 + 流程 ================= -->
+<section id="cases" class="hair">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label"><b>08</b> — 案例与流程</span>
+    </div>
+    <h2>三个脱敏案例；四步开始合作。</h2>
+
+    <div class="cases reveal">
+      <div class="case">
+        <span class="k">Case 01 · 在线教育</span>
+        <h4>头部在线教育独角兽（30 人早期）</h4>
+        <p>把企业的势能翻译成顶级人才看得懂的"十倍增长资产"，用低成本赢过高薪竞品。</p>
+        <div class="res">配齐 0 到 1 的核心人才底座</div>
+      </div>
+      <div class="case">
+        <span class="k">Case 02 · 商业航天</span>
+        <h4>中国民营火箭发射领军企业</h4>
+        <p>不在稀缺供给里死等简历，拆解底层战力，跨界从重工精准掘金。</p>
+        <div class="res">0 到 1 落地核心项目管理一号位</div>
+      </div>
+      <div class="case" style="opacity:.72">
+        <span class="k">Case 03 · <span class="todo">待补素材</span></span>
+        <h4>消费 / 连锁类企业</h4>
+        <p>需要第三个可披露案例：客户类型、我们做了什么、结果（可用相对表述）。</p>
+        <div class="res">待业务提供</div>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:112px">
+      <span class="label"><b>08b</b> — 怎么开始</span>
+    </div>
+    <div class="flow">
+      <div><strong>沟通需求</strong><span>你现在最想交出去的，是哪一件事</span></div>
+      <div><strong>签订合同</strong><span>按岗位报价，入职后付费</span></div>
+      <div><strong>启动匹配</strong><span>岗位梳理 · 深度访谈 · 入库打分</span></div>
+      <div><strong>推荐面试</strong><span>推荐报告 · 按周推荐 · 反馈校准</span></div>
+    </div>
+    <p class="small" style="margin-top:40px;max-width:62ch">边界：我们不介入薪酬谈判，不承诺保入职，也不包选用育留。我们负责"找到"和"促成"这一段——把人找出来、看清楚，促双方坐下来。</p>
+  </div>
+</section>
+
+<!-- ================= 9. 双 CTA ================= -->
+<section class="cta" id="contact">
+  <div class="side l">
+    <span class="label">企业</span>
+    <h3>聊聊你卡住的那件事</h3>
+    <p class="d">告诉我们业务目标、组织缺口和现在最想交出去的那件事。我们会先给你一个判断，再谈要不要合作。</p>
+    <div><a class="btn" href="#">约一次沟通 <span class="arw">→</span></a></div>
+  </div>
+  <div class="side r">
+    <span class="label" style="color:rgba(255,255,255,.7)">候选人</span>
+    <h3>找到真正值得你进入的产业现场</h3>
+    <p class="d">25–32 岁，会 AI，想站到老板身边做事。看看现在有哪些机会，或者先留一份资料。</p>
+    <div><a class="btn" href="#">看看机会 <span class="arw">→</span></a></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <span class="mark" aria-hidden="true"></span>
+        <div class="wm" style="font-size:18px">FindU<i>.ai</i></div>
+        <p class="small" style="margin-top:12px;max-width:30ch">推倒产业与 AI 之间的墙，让对的人在真实的业务现场发生结果。</p>
+      </div>
+      <div>
+        <h5>业务</h5>
+        <ul>
+          <li><a href="#business" style="color:inherit;text-decoration:none">高潜与专业岗</a></li>
+          <li><a href="#business" style="color:inherit;text-decoration:none">批量与门店岗</a></li>
+          <li><a href="#method" style="color:inherit;text-decoration:none">我们怎么识别</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>联系</h5>
+        <ul>
+          <li>企业咨询 <span class="todo">待补</span></li>
+          <li>候选人 <span class="todo">待补</span></li>
+          <li>商务合作 <span class="todo">待补</span></li>
+        </ul>
+      </div>
+      <div>
+        <h5>公司</h5>
+        <ul>
+          <li>北京找到你的算法科技有限公司</li>
+          <li>地址 <span class="todo">待补</span></li>
+          <li>隐私政策 · 用户协议</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 FindU.ai</span>
+      <span>京 ICP 备 <span class="todo">待补</span> 号</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bgOf = t => getComputedStyle(document.documentElement)
+      .getPropertyValue(t === 'blue' ? '--blue' : '--paper').trim();
+
+  /* ---------- 双模式切换：折页转场 ---------- */
+  let switching = false;
+
+  function paintTrack(t){
+    root.dataset.track = t;
+    document.querySelectorAll('.switch button').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.set === t)));
+    document.querySelectorAll('.bcard').forEach(c =>
+      c.dataset.on = String(c.dataset.set === t));
+    const url = new URL(location.href);
+    url.searchParams.set('track', t);
+    history.replaceState(null, '', url);
+    try { sessionStorage.setItem('foundu-track', t); } catch(e){}
+  }
+
+  function setTrack(t, animate){
+    if (switching || t === root.dataset.track) return;
+    if (!animate || reduce){ paintTrack(t); return; }
+
+    switching = true;
+    const overlay = document.createElement('div');
+    overlay.className = 'fold-overlay';
+    overlay.style.background = getComputedStyle(root).getPropertyValue(t === 'blue' ? '--blue' : '--paper');
+    const edge = document.createElement('div');
+    edge.className = 'edge';
+    overlay.appendChild(edge);
+    document.body.appendChild(overlay);
+
+    // 单层全屏折页：右侧进入 → 覆盖 → 遮挡期换内容 → 左侧离场
+    const sweep = [
+      { clipPath:'polygon(100% 0, 220% 0, 240% 100%, 120% 100%)' },
+      { clipPath:'polygon(-10% 0, 110% 0, 130% 100%, 10% 100%)', offset:.45 },
+      { clipPath:'polygon(-10% 0, 110% 0, 130% 100%, 10% 100%)', offset:.55 },
+      { clipPath:'polygon(-230% 0, -110% 0, -90% 100%, -210% 100%)' }
+    ];
+    const edgeSweep = [
+      { left:'120%' }, { left:'10%', offset:.45 }, { left:'10%', offset:.55 }, { left:'-210%' }
+    ];
+
+    const a1 = overlay.animate(sweep, { duration:640, easing:'cubic-bezier(.65,0,.35,1)', fill:'forwards' });
+    edge.animate(edgeSweep, { duration:640, easing:'cubic-bezier(.65,0,.35,1)', fill:'forwards' });
+
+    // 在完全遮挡的瞬间换内容
+    setTimeout(() => paintTrack(t), 300);
+    a1.onfinish = () => { overlay.remove(); switching = false; };
+    // 兜底：极端情况下也要收尾
+    setTimeout(() => { if (overlay.isConnected){ overlay.remove(); switching = false; } }, 1200);
+  }
+
+  // 所有切换入口
+  document.querySelectorAll('[data-set]').forEach(el => {
+    el.addEventListener('click', e => {
+      if (el.closest('.bcard') || el.classList.contains('half')) e.preventDefault();
+      setTrack(el.dataset.set, true);
+    });
+    if (el.classList.contains('half')){
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setTrack(el.dataset.set, true); }
+      });
+    }
+  });
+
+  /* ---------- 首屏折角：随滚动收拢 ---------- */
+  const fold = document.getElementById('fold');
+  const nav = document.getElementById('nav');
+  let ticking = false;
+
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY;
+      nav.classList.toggle('is-scrolled', y > 8);
+      if (!reduce && fold){
+        const p = Math.min(1, Math.max(0, y / 520));
+        fold.style.setProperty('--a', (22 - 22 * p).toFixed(2) + 'deg');
+      }
+    });
+  }
+  addEventListener('scroll', onScroll, { passive:true });
+
+  /* ---------- 追问树：进入视口后一次性生长 ---------- */
+  const draws = [...document.querySelectorAll('.tree .draw')];
+  draws.forEach((p, i) => {
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len;
+    p.style.strokeDashoffset = len;
+    p.style.transitionDelay = (i * 45) + 'ms';
+  });
+  const tree = document.querySelector('.tree');
+  if (tree){
+    if (reduce){ tree.classList.add('in'); }
+    else {
+      const tio = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting){ tree.classList.add('in'); tio.unobserve(tree); }
+      }), { threshold:.35 });
+      tio.observe(tree);
+    }
+  }
+
+  /* ---------- 数字 ---------- */
+  const counters = [...document.querySelectorAll('[data-count]')];
+  const fmt = n => n.toLocaleString('en-US');
+  function runCount(el){
+    const target = parseFloat(el.dataset.count) || 0;
+    const suffix = el.dataset.suffix || '';
+    if (!target){ el.textContent = '—'; return; }
+    if (reduce){ el.textContent = fmt(target) + suffix; return; }
+    const dur = 1200, t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(2, -10 * k);
+      el.textContent = fmt(Math.round(target * e)) + suffix;
+      if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(target) + suffix;
+    };
+    requestAnimationFrame(tick);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ runCount(e.target); io.unobserve(e.target); }
+  }), { threshold:.6 });
+  counters.forEach(c => io.observe(c));
+
+  /* ---------- 入场 ---------- */
+  const rio = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add('in'); rio.unobserve(e.target); }
+  }), { threshold:.18 });
+  document.querySelectorAll('.reveal').forEach(el => rio.observe(el));
+
+  /* ---------- 初始状态：URL > session > paper ---------- */
+  const q = new URLSearchParams(location.search).get('track');
+  const s = (() => { try { return sessionStorage.getItem('foundu-track'); } catch(e){ return null; } })();
+  const init = (q === 'blue' || q === 'paper') ? q : (s === 'blue' ? 'blue' : 'paper');
+  paintTrack(init);
+  onScroll();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
+
+  /* ---------- 验收用：?at=sectionId 钉住位置（便于截图比对） ---------- */
+  const at = new URLSearchParams(location.search).get('at');
+  if (at){
+    const pin = () => {
+      const el = document.getElementById(at);
+      if (!el) return;
+      document.body.style.transform = 'translateY(' + (-el.offsetTop) + 'px)';
+      onScroll();
+    };
+    pin(); addEventListener('load', pin);
+  }
+})();
+</script>
+</body>
+</html>
