@@ -259,12 +259,7 @@ $('#switcher').onclick=()=>go(1,-dir)
 $('#next').onclick=()=>stage===5?go(-1):step(1)
 function pauseUI(){
   document.documentElement.classList.toggle('paused',paused)
-  $('#pause').classList.toggle('off',paused)
-  $('#pause').ariaLabel=paused?'继续扫描':'暂停扫描'
 }
-$('#pause').onclick=()=>{paused=!paused;pauseUI();if(stage===3&&!busy)showCase();reveal();draw()}
-$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-if(!document.fullscreenEnabled)$('#full').hidden=true
 let lastWheel=0,total=0
 addEventListener('wheel',e=>{
   if(e.ctrlKey||ignoreGesture(e))return
